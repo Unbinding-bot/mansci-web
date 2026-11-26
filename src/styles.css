@@ -1,0 +1,14 @@
+@import 'tailwindcss';
+
+/*
+ * Temporary neutral palette — the real branding (school colors / logo)
+ * is PARKED (PLANS.md §4 decision 6). Everything visual must stay
+ * swappable tokens so the identity swap is a one-file change.
+ * Per-club theming later means club pages get their own custom-property
+ * scopes — do not hardcode colors into components.
+ */
+:root {
+  --color-bg: #f8f7f4;
+  --color-ink: #1a1d21;
+  --color-accent: #1e40af; /* temp science-blue; branding parked */
+}
