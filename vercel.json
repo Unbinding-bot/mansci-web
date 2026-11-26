@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/library/:path*",
-      "destination": "https://mansci-library.vercel.app/library/:path*",
+      "destination": "https://librarity.vercel.app/library/:path*",
       "external": true
     }
   ]
