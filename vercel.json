@@ -3,8 +3,12 @@
   "rewrites": [
     {
       "source": "/library/:path*",
-      "destination": "https://librarity.vercel.app/library/:path*",
-      "external": true
+      "destination": "/api/library/$1"
+    },
+    {
+      "source": "/:path*",
+      "destination": "/index.html",
+      "type": "afterFiles"
     }
   ]
 }

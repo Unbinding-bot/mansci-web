@@ -24,3 +24,7 @@ Thumbs.db
 *.swp
 *.tmp
 *.log
+.vercel-token
+
+.vercel
+.env*
