@@ -1,8 +1,8 @@
 // Vercel Function — proxy for /library/* (the Ordo Librorum club, served
 // by the sibling Librarity project).
 //
-// vercel.json rewrites /library/:path* -> /api/library/$1 (this function),
-// and /api/library/$1 -> this handler. The function is used because the
+// vercel.json rewrites /library/:path* -> /api/library/:path* (this
+// function's route). The function is used because the
 // plain external rewrite of the same shape has been shadowed by the
 // static-file layer for Librarity's hashed .js/.css bundles, which broke
 // the SPA on the school domain. A Function route is a first-class route
@@ -62,7 +62,8 @@ export default async function handler(req, res) {
   for (const [key, value] of Object.entries(req.headers || {})) {
     if (!DROP_REQ.has(key.toLowerCase())) headers.set(key, value);
   }
-  headers.set('host', new URL(UPSTREAM_BASE).host);
+  // Note: Host is derived from the fetch URL; upstream Host is dropped from
+  // the response via DROP_RES, so nothing needs setting here.
 
   const init = {
     method: req.method,

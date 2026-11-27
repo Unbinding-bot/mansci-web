@@ -2,8 +2,16 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/library",
+      "destination": "/api/library"
+    },
+    {
+      "source": "/library/",
+      "destination": "/api/library/"
+    },
+    {
       "source": "/library/:path*",
-      "destination": "/api/library/$1"
+      "destination": "/api/library/:path*"
     },
     {
       "source": "/:path*",
