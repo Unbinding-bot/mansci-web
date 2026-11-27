@@ -1,3 +1,8 @@
-# Deploy artifact exclusion (Vercel CLI / Vercel Build)
-dist
+# Vercel CLI upload exclusions (NOTE: .gitignore does NOT apply to CLI deploys)
 node_modules
+dist
+.vercel
+.vercel-token
+.env*
+*.md
+!README.md

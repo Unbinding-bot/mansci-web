@@ -1,17 +1,18 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
+  "routes": [
     {
-      "source": "/library",
-      "destination": "/api/library-proxy"
+      "src": "^/library$",
+      "dest": "/api/library-proxy"
     },
     {
-      "source": "/library/:path*",
-      "destination": "/api/library-proxy?path=:path*"
+      "src": "^/library/(.*)$",
+      "dest": "/api/library-proxy?path=$1"
     },
+    { "handle": "filesystem" },
     {
-      "source": "/((?!api/|library|.*\\.).*)",
-      "destination": "/index.html"
+      "src": "^/(.*)$",
+      "dest": "/index.html"
     }
   ]
 }
