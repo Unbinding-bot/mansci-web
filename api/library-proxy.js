@@ -1,19 +1,25 @@
 // Vercel Function — proxy for /library/* (the Ordo Librorum club, served
 // by the sibling Librarity project).
 //
-// vercel.json rewrites /library/:path* -> /api/library/:path* (this
-// function's route). The function is used because the
-// plain external rewrite of the same shape has been shadowed by the
-// static-file layer for Librarity's hashed .js/.css bundles, which broke
-// the SPA on the school domain. A Function route is a first-class route
-// and is never shadowed by static files, so this guarantees every
-// /library/* request — assets included — reaches the upstream project.
+// vercel.json rewrites:
+//   /library/:path*  ->  /api/library-proxy?path=:path*
+// This function reads the sub-path from the `path` query param and fetches
+// https://librarity.vercel.app/library/<path>, streaming the response back.
+//
+// Why a function at all: the plain external rewrite to librarity.vercel.app
+// was shadowed by the static-file layer for Librarity's hashed .js/.css
+// bundles (X-Vercel-Error: NOT_FOUND on the school domain), which broke the
+// SPA. A Function route is never shadowed. Why query-param instead of a
+// [...path] catch-all filename: the compiled catch-all only ever matched a
+// single path segment (multi-segment asset paths 404'd), while passing the
+// path through the query string has no segment-count behavior to discover.
+//
+// Any extra query params (cache busters, Librarity's own share/filter
+// params) are forwarded upstream untouched after `path` is removed.
 //
 // Librarity itself is never modified.
 
 const UPSTREAM_BASE = 'https://librarity.vercel.app';
-// Prefix of this function's route; stripped to recover the /library/... path.
-const FN_PREFIX = '/api';
 
 // Hop-by-hop / undici-confusing headers to drop on the way up.
 const DROP_REQ = new Set([
@@ -39,31 +45,20 @@ const DROP_RES = new Set([
 ]);
 
 export default async function handler(req, res) {
-  // req.url is the post-rewrite URL, e.g. "/api/library/tools/?x=1"
-  // (or the function's own route "/api/library/..."). Recover the
-  // upstream path by stripping the function prefix.
-  const rawUrl = req.url || '/';
-  let pathAndQuery;
-  if (rawUrl.startsWith(FN_PREFIX)) {
-    pathAndQuery = rawUrl.slice(FN_PREFIX.length) || '/';
-  } else if (rawUrl.startsWith('/library')) {
-    pathAndQuery = rawUrl;
-  } else {
-    // Bare catch-all remainder (e.g. "/tools/") — assume it is the
-    // portion after /library.
-    pathAndQuery = '/library' + (rawUrl.startsWith('/') ? '' : '/') + rawUrl;
-  }
-  const target = new URL(
-    (pathAndQuery.startsWith('/') ? '' : '/') + pathAndQuery,
-    UPSTREAM_BASE
-  );
+  // req.url is the post-rewrite URL, e.g.
+  //   /api/library-proxy?path=assets/index-XYZ.js
+  const url = new URL(req.url || '/', 'https://placeholder.local');
+  const sub = url.searchParams.get('path') || '';
+  url.searchParams.delete('path');
+  const rest = url.searchParams.toString();
+
+  const target = UPSTREAM_BASE + '/library/' + sub + (rest ? '?' + rest : '');
 
   const headers = new Headers();
   for (const [key, value] of Object.entries(req.headers || {})) {
     if (!DROP_REQ.has(key.toLowerCase())) headers.set(key, value);
   }
-  // Note: Host is derived from the fetch URL; upstream Host is dropped from
-  // the response via DROP_RES, so nothing needs setting here.
+  // Host is derived from the fetch URL automatically.
 
   const init = {
     method: req.method,

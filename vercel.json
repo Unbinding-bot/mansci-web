@@ -3,20 +3,15 @@
   "rewrites": [
     {
       "source": "/library",
-      "destination": "/api/library"
-    },
-    {
-      "source": "/library/",
-      "destination": "/api/library/"
+      "destination": "/api/library-proxy"
     },
     {
       "source": "/library/:path*",
-      "destination": "/api/library/:path*"
+      "destination": "/api/library-proxy?path=:path*"
     },
     {
-      "source": "/:path*",
-      "destination": "/index.html",
-      "type": "afterFiles"
+      "source": "/((?!api/|library|.*\\.).*)",
+      "destination": "/index.html"
     }
   ]
 }
